@@ -10,12 +10,14 @@ locals {
   image_reference = try(regex("^([^/]+)/(.+@sha256:[a-f0-9]{64})$", var.artifact.image), [])
   runtime_count   = length(compact(values(var.settings.runtime)))
 
+  registry_identity_enabled = local.image_selected && (var.settings.registry_use_managed_identity || var.settings.registry_identity_client_id != null)
+
   package_sha = var.artifact.destroy ? null : try(filesha256(var.artifact.package_path), null)
   package_md5 = var.artifact.destroy ? null : try(filemd5(var.artifact.package_path), null)
 
   package_environment = local.package_sha == null ? {} : {
     WEBSITE_RUN_FROM_PACKAGE                     = azurerm_storage_blob.package[0].url
-    WEBSITE_RUN_FROM_PACKAGE_BLOB_MI_RESOURCE_ID = var.settings.identity_id
+    WEBSITE_RUN_FROM_PACKAGE_BLOB_MI_RESOURCE_ID = local.identity_id
   }
 }
 
@@ -39,24 +41,24 @@ resource "azurerm_linux_web_app" "this" {
   name                                           = var.release_name
   resource_group_name                            = var.settings.resource_group
   location                                       = var.settings.location
-  service_plan_id                                = var.settings.service_plan_id
+  service_plan_id                                = local.service_plan_id
   https_only                                     = true
   ftp_publish_basic_authentication_enabled       = false
   webdeploy_publish_basic_authentication_enabled = false
   app_settings                                   = merge(var.settings.app_settings, local.package_environment)
-  key_vault_reference_identity_id                = var.settings.identity_id
+  key_vault_reference_identity_id                = local.identity_id
   tags                                           = var.settings.tags
 
   identity {
     type         = "UserAssigned"
-    identity_ids = [var.settings.identity_id]
+    identity_ids = [local.identity_id]
   }
 
   site_config {
     ftps_state                                    = "Disabled"
     app_command_line                              = var.settings.startup_command
-    container_registry_use_managed_identity       = local.image_selected && var.settings.registry_identity_client_id != null
-    container_registry_managed_identity_client_id = local.image_selected ? var.settings.registry_identity_client_id : null
+    container_registry_use_managed_identity       = local.registry_identity_enabled
+    container_registry_managed_identity_client_id = local.registry_identity_enabled ? local.registry_identity_client_id : null
 
     application_stack {
       docker_image_name   = try(local.image_reference[1], null)

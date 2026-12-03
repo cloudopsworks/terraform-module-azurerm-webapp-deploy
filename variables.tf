@@ -32,8 +32,13 @@ variable "settings" {
   type = object({
     resource_group                 = string
     location                       = string
-    service_plan_id                = string
-    identity_id                    = string
+    service_plan_name              = optional(string)
+    service_plan_resource_group    = optional(string)
+    service_plan_id                = optional(string)
+    identity_name                  = optional(string)
+    identity_resource_group        = optional(string)
+    identity_id                    = optional(string)
+    registry_use_managed_identity  = optional(bool, false)
     registry_identity_client_id    = optional(string)
     package_storage_account_name   = optional(string)
     package_storage_container_name = optional(string)
@@ -47,4 +52,19 @@ variable "settings" {
     app_settings    = optional(map(string), {})
     tags            = optional(map(string), {})
   })
+
+  validation {
+    condition     = (var.settings.service_plan_name == null) != (var.settings.service_plan_id == null)
+    error_message = "Set exactly one of settings.service_plan_name and settings.service_plan_id."
+  }
+
+  validation {
+    condition     = (var.settings.identity_name == null) != (var.settings.identity_id == null)
+    error_message = "Set exactly one of settings.identity_name and settings.identity_id."
+  }
+
+  validation {
+    condition     = !var.settings.registry_use_managed_identity || var.settings.identity_name != null || try(trimspace(var.settings.registry_identity_client_id) != "", false)
+    error_message = "Set settings.identity_name or settings.registry_identity_client_id to enable managed-identity registry access."
+  }
 }

@@ -5,9 +5,14 @@
 # settings: # (Required)
   # resource_group: "deploy-rg"
   # location: "eastus"
-  # service_plan_id: "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/deploy-rg/providers/Microsoft.Web/serverFarms/plan"
-  # identity_id: "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/deploy-rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/app"
-  # registry_identity_client_id: null # (Optional) App identity client ID used to pull from private ACR.
+  # service_plan_name: "plan"
+  # service_plan_resource_group: null # Defaults to resource_group.
+  # service_plan_id: null # Alternative to service_plan_name.
+  # identity_name: "app"
+  # identity_resource_group: null # Defaults to resource_group.
+  # identity_id: null # Alternative to identity_name.
+  # registry_use_managed_identity: false # Enable with identity_name for private ACR.
+  # registry_identity_client_id: null # Alternative: enable private ACR pulls with this client ID.
   # package_storage_account_name: "releaseartifacts" # Required for ZIP.
   # package_storage_container_name: "releases" # Required for ZIP.
   # runtime: # Required for ZIP: select exactly one stack.

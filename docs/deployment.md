@@ -10,9 +10,11 @@ The caller must stage absolute application artifact paths, configure the backend
 
 ## Prerequisites and ownership
 
+Use `service_plan_name` and `identity_name` for existing resources in the app resource group. Set `service_plan_resource_group` or `identity_resource_group` if a resource is in a different group in the same subscription. Supply the corresponding `_id` instead of a name to skip a lookup. For private ACR, set `registry_use_managed_identity: true` with a named identity, or supply `registry_identity_client_id`. Name lookups require read access to the selected plan and identity.
+
 For ZIP deployments, provision a private package storage container. Enable `storage_use_azuread = true` on the AzureRM provider, grant the deployment principal **Storage Blob Data Contributor** at the package scope, and grant the workload's user-assigned identity **Storage Blob Data Reader**. The application uses an identity-authenticated Blob URL, never a long-lived SAS. Ensure network access for the runner and the app. Updates replace the package Blob by content hash; redeploy an earlier build from the artifact store to roll back.
 
-Web App uses a Linux App Service plan and exactly one built-in stack version (`node_version`, `python_version`, `dotnet_version`, or `php_version`) for ZIP mode. Build the ZIP before deployment; Azure does not build it. For Java and other stacks use a compatible container image. In image mode, omit built-in runtime settings. For a private ACR image, supply the attached identity's client ID in `registry_identity_client_id` and grant it the applicable ACR pull role.
+Web App uses a Linux App Service plan and exactly one built-in stack version (`node_version`, `python_version`, `dotnet_version`, or `php_version`) for ZIP mode. Build the ZIP before deployment; Azure does not build it. For Java and other stacks use a compatible container image. In image mode, omit built-in runtime settings. For a private ACR image, grant the attached user-assigned identity the applicable ACR pull role.
 
 ## Standalone Terragrunt
 
