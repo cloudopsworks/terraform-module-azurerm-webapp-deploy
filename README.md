@@ -53,6 +53,8 @@ Instead pin to the release tag (e.g. `?ref=vX.Y.Z`) of one of our [latest releas
 
 Copy `inputs-AZURE-WEBAPP-ENV.yaml` into the environment's application configuration. The existing provider-specific Blueprint job selects this module and supplies `release_name`, `settings`, and the prepared `artifact`.
 
+Use `service_plan_name` and `identity_name` for existing resources in the app resource group. Set `service_plan_resource_group` or `identity_resource_group` if a resource is in a different group in the same subscription. Supply the corresponding `_id` instead of a name to skip a lookup. For private ACR, set `registry_use_managed_identity: true` with a named identity, or supply `registry_identity_client_id`.
+
 See [deployment details](docs/deployment.md) for prerequisites and ownership, and [example module inputs](.boilerplate/inputs.yaml) for a standalone Terragrunt unit.
 
 ## Quick Start

@@ -73,3 +73,77 @@ run "web_app_without_artifact" {
 
   expect_failures = [azurerm_linux_web_app.this]
 }
+
+run "web_app_named_plan_and_registry_identity" {
+  command = plan
+
+  variables {
+    release_name = "example-release"
+    settings = {
+      resource_group                = "deploy-rg"
+      location                      = "eastus"
+      service_plan_name             = "example-plan"
+      identity_name                 = "example"
+      identity_resource_group       = "identity-rg"
+      registry_use_managed_identity = true
+    }
+    artifact = { image = "sample.azurecr.io/apps/example@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+  }
+
+  override_data {
+    target = data.azurerm_service_plan.service_plan
+    values = { id = "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/deploy-rg/providers/Microsoft.Web/serverFarms/example-plan" }
+  }
+
+  override_data {
+    target = data.azurerm_user_assigned_identity.identity
+    values = { id = "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/identity-rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/example", client_id = "00000000-0000-0000-0000-000000000002" }
+  }
+
+  assert {
+    condition     = data.azurerm_service_plan.service_plan[0].resource_group_name == "deploy-rg" && azurerm_linux_web_app.this.service_plan_id == "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/deploy-rg/providers/Microsoft.Web/serverFarms/example-plan"
+    error_message = "Resolve the named service plan in the app resource group."
+  }
+
+  assert {
+    condition     = data.azurerm_user_assigned_identity.identity[0].resource_group_name == "identity-rg" && azurerm_linux_web_app.this.key_vault_reference_identity_id == "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/identity-rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/example" && one(azurerm_linux_web_app.this.identity[0].identity_ids) == "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/identity-rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/example"
+    error_message = "Resolve and attach the named identity from its own resource group."
+  }
+
+  assert {
+    condition     = azurerm_linux_web_app.this.site_config[0].container_registry_use_managed_identity && azurerm_linux_web_app.this.site_config[0].container_registry_managed_identity_client_id == "00000000-0000-0000-0000-000000000002"
+    error_message = "Use the named identity client ID for explicitly enabled managed-identity registry pulls."
+  }
+}
+
+run "web_app_named_identity_keeps_public_registry" {
+  command = plan
+
+  variables {
+    release_name = "example-release"
+    settings = {
+      resource_group                = "deploy-rg"
+      location                      = "eastus"
+      service_plan_name             = "example-plan"
+      identity_name                 = "example"
+      identity_resource_group       = "identity-rg"
+      registry_use_managed_identity = false
+    }
+    artifact = { image = "sample.azurecr.io/apps/example@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+  }
+
+  override_data {
+    target = data.azurerm_service_plan.service_plan
+    values = { id = "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/deploy-rg/providers/Microsoft.Web/serverFarms/example-plan" }
+  }
+
+  override_data {
+    target = data.azurerm_user_assigned_identity.identity
+    values = { id = "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/identity-rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/example", client_id = "00000000-0000-0000-0000-000000000002" }
+  }
+
+  assert {
+    condition     = !azurerm_linux_web_app.this.site_config[0].container_registry_use_managed_identity
+    error_message = "Do not enable managed identity registry access just because the app uses a named identity."
+  }
+}
