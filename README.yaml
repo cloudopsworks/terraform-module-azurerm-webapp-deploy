@@ -1,42 +1,32 @@
-name: Terraform Transit Gateway Module
-#logo: logo/logo.jpg
+name: Azure Web App Deployment
 badges:
   - name: Latest Release
-    image: https://img.shields.io/github/release/<owner/repo>.svg?style=for-the-badge
-    url: https://github.com/<owner/repo>/releases/latest
+    image: https://img.shields.io/github/release/cloudopsworks/terraform-module-azurerm-webapp-deploy.svg?style=for-the-badge
+    url: https://github.com/cloudopsworks/terraform-module-azurerm-webapp-deploy/releases/latest
   - name: Last Updated
-    image: https://img.shields.io/github/last-commit/<owner/repo>.svg?style=for-the-badge
-    url: https://github.com/<owner/repo>/commits
-
-license: "APACHE2"
-
+    image: https://img.shields.io/github/last-commit/cloudopsworks/terraform-module-azurerm-webapp-deploy.svg?style=for-the-badge
+    url: https://github.com/cloudopsworks/terraform-module-azurerm-webapp-deploy/commits
+license: APACHE2
 copyrights:
-  - name: "Cloud Ops Works LLC"
-    url: "https://cloudopsworks.co"
+  - name: Cloud Ops Works LLC
+    url: https://cloudopsworks.co
     year: "2026"
-
-github_repo: <owner/repo>
+github_repo: cloudopsworks/terraform-module-azurerm-webapp-deploy
 
 description: |-
-  <description>
+  Deploy an application to a Linux App Service plan from an immutable OCI image or a ready ZIP.
 
-# Introduction to the project
 introduction: |-
-#  This is an introduction.
+  This repository root is the Terraform/OpenTofu module. The existing Blueprint deploys it through Terragrunt using caller-configured providers and the application's existing state. Platform infrastructure belongs in a separate Terragrunt project.
 
-# How to use this project
 usage: |-
+  Copy `inputs-AZURE-WEBAPP-ENV.yaml` into the environment's application configuration. The existing provider-specific Blueprint job selects this module and supplies `release_name`, `settings`, and the prepared `artifact`.
 
-# Example usage
-examples: |-
+  See [deployment details](docs/deployment.md) for prerequisites and ownership, and [example module inputs](.boilerplate/inputs.yaml) for a standalone Terragrunt unit.
 
-# How to get started quickly
 quickstart: |-
-
-include:
-  - "docs/targets.md"
-  - "docs/terraform.md"
+  Run `tofu init -backend=false`, `tofu validate`, and `tofu test` from the repository root. The same checks run with Terraform in a separate working directory. Tests mock the providers and do not deploy resources.
 
 contributors:
-  - name: "Cristian Beraha"
-    github: "berahac"
+  - name: Cristian Beraha
+    github: berahac
